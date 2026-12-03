@@ -508,6 +508,44 @@ elif section == "2. Exploratory Data Analysis (EDA)":
     plt.close(fig5)
 
     st.divider()
+
+    # Row 4: Feature Importance Analysis (Justifying Core Predictors)
+    st.subheader("6. Importance of the Features")
+    pipe_gb = trained_pipelines["Gradient Boosting"]
+    ohe_names = pipe_gb.named_steps["preprocessor"].named_transformers_["cat"].get_feature_names_out(
+        artifacts["categorical_cols"]
+    )
+    all_feature_names = artifacts["numerical_cols"] + list(ohe_names)
+    importances = pipe_gb.named_steps["classifier"].feature_importances_
+    feat_imp_df = (
+        pd.DataFrame({
+            "Feature": all_feature_names,
+            "Importance (%)": np.round(importances * 100, 4)
+        })
+        .sort_values(by="Importance (%)", ascending=False)
+        .head(3)
+        .reset_index(drop=True)
+    )
+
+    col_fi_chart, col_fi_table = st.columns([1.4, 1])
+    with col_fi_chart:
+        st.bar_chart(
+            data=feat_imp_df,
+            x="Feature",
+            y="Importance (%)",
+            color="#c51b8a",
+            horizontal=True,
+            width="stretch"
+        )
+    with col_fi_table:
+        st.dataframe(feat_imp_df, width="stretch", hide_index=True)
+
+    st.caption(
+        "Feature importance analysis reveals that `total_sleep_hours` (78.12%) and `age` (21.87%) account for "
+        "99.99% of the predictive power for sleep debt classification, directly guiding the streamlined design of our Live Simulator."
+    )
+
+    st.divider()
     st.markdown("""
     ### References (Streamlit Documentation)
     - Snowflake Inc. (2026). *st.bar_chart - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.bar_chart
@@ -621,43 +659,6 @@ elif section == "3. Model Evaluation":
             delta=f"{int(round(overall_acc * len(y_test)))} / {len(y_test)} correct predictions"
         )
 
-    # Feature Importance from Gradient Boosting / Random Forest / Decision Tree
-    if selected_model_name in ["Gradient Boosting", "Random Forest", "Decision Tree"]:
-        st.subheader(f"5. Top 3 Most Influential Features ({selected_model_name})")
-        pipe_sel = trained_pipelines[selected_model_name]
-        ohe_names = pipe_sel.named_steps["preprocessor"].named_transformers_["cat"].get_feature_names_out(
-            artifacts["categorical_cols"]
-        )
-        all_feature_names = artifacts["numerical_cols"] + list(ohe_names)
-        importances = pipe_sel.named_steps["classifier"].feature_importances_
-        feat_imp_df = (
-            pd.DataFrame({
-                "Feature": all_feature_names,
-                "Importance (%)": np.round(importances * 100, 4)
-            })
-            .sort_values(by="Importance (%)", ascending=False)
-            .head(3)
-            .reset_index(drop=True)
-        )
-
-        col_fi_chart, col_fi_table = st.columns([1.4, 1])
-        with col_fi_chart:
-            st.bar_chart(
-                data=feat_imp_df,
-                x="Feature",
-                y="Importance (%)",
-                color="#c51b8a",
-                horizontal=True,
-                width="stretch"
-            )
-        with col_fi_table:
-            st.dataframe(feat_imp_df, width="stretch", hide_index=True)
-
-        st.caption(
-            "Note: In **Gradient Boosting**, `total_sleep_hours` (78%) and `age` (22%) capture almost 100% of the split gain "
-            "because sleep debt is clinically defined by actual sleep vs. age-recommended sleep. Switch the selector above to "
-            "**Random Forest** to inspect how secondary behavioral features (`next_day_fatigue_score`, `screen_time_before_bed_min`, `caffeine_intake_mg`) contribute across bagged trees."
-        )
 
     st.divider()
     st.markdown("""
