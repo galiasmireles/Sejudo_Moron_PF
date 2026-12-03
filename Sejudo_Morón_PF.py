@@ -610,10 +610,16 @@ elif section == "3. Model Evaluation":
         report_dict = classification_report(
             y_test, y_pred_sel, target_names=le.classes_, output_dict=True, zero_division=0
         )
-        report_dict.pop("accuracy", None)
+        overall_acc = report_dict.pop("accuracy", 0.0)
         report_df = pd.DataFrame(report_dict).T.round(4)
         report_df["support"] = report_df["support"].astype(int)
         st.dataframe(report_df, width="stretch")
+
+        st.metric(
+            label=f"Overall Test Accuracy ({selected_model_name})",
+            value=f"{overall_acc * 100:.2f}%",
+            delta=f"{int(round(overall_acc * len(y_test)))} / {len(y_test)} correct predictions"
+        )
 
     # Feature Importance from Gradient Boosting / Random Forest / Decision Tree
     if selected_model_name in ["Gradient Boosting", "Random Forest", "Decision Tree"]:
