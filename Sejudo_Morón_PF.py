@@ -437,36 +437,25 @@ elif section == "2. Exploratory Data Analysis (EDA)":
 
     with col3:
         st.subheader("3. Screen Time Before Bed vs. Next-Day Fatigue")
-        sample_df = df_raw.sample(1500, random_state=42)
-        scatter_chart = (
-            alt.Chart(sample_df)
-            .mark_circle(opacity=0.75)
-            .encode(
-                x=alt.X("screen_time_before_bed_min:Q", title="Screen Time Before Bed (min)"),
-                y=alt.Y("next_day_fatigue_score:Q", title="Next-Day Fatigue Score (1 - 10)"),
-                color=alt.Color(
-                    "sleep_debt_category:N",
-                    title="Sleep Debt Category",
-                    scale=alt.Scale(
-                        domain=["No Debt", "Mild", "Moderate", "Severe"],
-                        range=["#fbb4b9", "#f768a1", "#c51b8a", "#7a0177"]
-                    )
-                ),
-                size=alt.Size("caffeine_intake_mg:Q", title="Caffeine Intake (mg)"),
-                tooltip=[
-                    alt.Tooltip("sleep_debt_category:N", title="Sleep Debt Category"),
-                    alt.Tooltip("screen_time_before_bed_min:Q", title="Screen Time (min)"),
-                    alt.Tooltip("next_day_fatigue_score:Q", title="Fatigue Score"),
-                    alt.Tooltip("caffeine_intake_mg:Q", title="Caffeine (mg)"),
-                    alt.Tooltip("total_sleep_hours:Q", title="Total Sleep (hrs)")
-                ]
-            )
-            .interactive()
+        sample_df = df_raw.sample(1500, random_state=42).copy()
+        rdpu_map = {
+            "No Debt": "#fbb4b9",
+            "Mild": "#f768a1",
+            "Moderate": "#c51b8a",
+            "Severe": "#7a0177"
+        }
+        sample_df["Color"] = sample_df["sleep_debt_category"].map(rdpu_map)
+        st.scatter_chart(
+            data=sample_df,
+            x="screen_time_before_bed_min",
+            y="next_day_fatigue_score",
+            color="Color",
+            size="caffeine_intake_mg",
+            width="stretch"
         )
-        st.altair_chart(scatter_chart, width="stretch")
         st.caption(
-            "Interactive scatter plot (sample $n=1,500$, bubble size = caffeine intake in mg). "
-            "Hover over any point to inspect its exact category and sleep habits."
+            "Light Pink (`No Debt`) → Rose (`Mild`) → Magenta (`Moderate`) → Deep Purple (`Severe`). "
+            "Bubble size = caffeine intake (mg)."
         )
 
     with col4:
@@ -617,11 +606,13 @@ elif section == "3. Model Evaluation":
         plt.close(fig_cm)
 
     with col_rep:
-        st.markdown(f"**Per-Class Classification Report - {selected_model_name}**")
+        st.markdown(f"**Per-Class Classification Report — {selected_model_name}**")
         report_dict = classification_report(
             y_test, y_pred_sel, target_names=le.classes_, output_dict=True, zero_division=0
         )
+        report_dict.pop("accuracy", None)
         report_df = pd.DataFrame(report_dict).T.round(4)
+        report_df["support"] = report_df["support"].astype(int)
         st.dataframe(report_df, width="stretch")
 
     # Feature Importance from Gradient Boosting / Random Forest / Decision Tree
