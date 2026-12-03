@@ -456,7 +456,7 @@ elif section == "2. Exploratory Data Analysis (EDA)":
                 size=alt.Size(
                     "caffeine_intake_mg:Q",
                     title="Caffeine (mg)",
-                    legend=alt.Legend(orient="top")
+                    legend=alt.Legend(orient="bottom", values=[0, 150, 300, 450])
                 ),
                 tooltip=[
                     alt.Tooltip("sleep_debt_category:N", title="Sleep Debt Category"),
@@ -465,7 +465,7 @@ elif section == "2. Exploratory Data Analysis (EDA)":
                     alt.Tooltip("caffeine_intake_mg:Q", title="Caffeine (mg)")
                 ]
             )
-            .properties(height=390)
+            .properties(height=410)
         )
         st.altair_chart(scatter_chart, width="stretch")
         st.caption(
