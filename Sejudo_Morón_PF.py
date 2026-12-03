@@ -581,14 +581,37 @@ elif section == "3. Model Evaluation":
 
     with col_bar:
         st.subheader("2. Test Accuracy vs. Weighted F1-Score & ROC-AUC")
-        st.bar_chart(
-            data=results_df,
-            x="Model",
-            y=["Accuracy", "F1-score", "ROC-AUC"],
-            color=RDPU_3,
-            stack=False,
-            width="stretch"
+        model_order = results_df["Model"].tolist()
+        metrics_long = results_df.melt(
+            id_vars="Model",
+            value_vars=["Accuracy", "F1-score", "ROC-AUC"],
+            var_name="Metric",
+            value_name="Score"
         )
+        benchmark_chart = (
+            alt.Chart(metrics_long)
+            .mark_bar()
+            .encode(
+                x=alt.X("Model:N", sort=model_order, title="Model"),
+                xOffset=alt.XOffset("Metric:N", sort=["Accuracy", "F1-score", "ROC-AUC"]),
+                y=alt.Y("Score:Q", title="Score", scale=alt.Scale(domain=[0, 1])),
+                color=alt.Color(
+                    "Metric:N",
+                    scale=alt.Scale(
+                        domain=["Accuracy", "F1-score", "ROC-AUC"],
+                        range=RDPU_3
+                    ),
+                    legend=alt.Legend(orient="bottom", title=None)
+                ),
+                tooltip=[
+                    alt.Tooltip("Model:N", title="Model"),
+                    alt.Tooltip("Metric:N", title="Metric"),
+                    alt.Tooltip("Score:Q", title="Score", format=".4f")
+                ]
+            )
+            .properties(height=380)
+        )
+        st.altair_chart(benchmark_chart, width="stretch")
 
     with col_just:
         st.subheader("3. Algorithm Selection Justification")
