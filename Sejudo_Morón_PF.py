@@ -724,7 +724,7 @@ elif section == "4. Live Simulator":
     with core_c1:
         age = st.slider("Age (years)", 15, 85, 25)
     with core_c2:
-        total_sleep_hours = st.slider("Total Sleep Hours", 0.0, 10.0, def_sleep, step=0.1)
+        total_sleep_hours = st.slider("Total Sleep Hours", 0.0, 15.0, def_sleep, step=0.1)
 
     # Expandable Secondary Behavioral & Sleep Quality Parameters (2 Columns)
     with st.expander("⚙️ Customize Additional Habits & Sleep Quality Metrics", expanded=False):
@@ -780,13 +780,23 @@ elif section == "4. Live Simulator":
     print(f"Running live simulator inference with {sim_model_name}...")
     pred_idx = active_pipe.predict(input_data)[0]
     pred_label = le.inverse_transform([pred_idx])[0]
-    print(f"Live simulator prediction: {pred_label}")
 
     if hasattr(active_pipe, "predict_proba"):
-        probs = active_pipe.predict_proba(input_data)[0]
+        probs = active_pipe.predict_proba(input_data)[0].copy()
     else:
         probs = np.zeros(len(le.classes_))
         probs[pred_idx] = 1.0
+
+    # Clinical safety threshold for extreme sleep deprivation (< 3.0 hrs) across all ages
+    if total_sleep_hours < 3.0:
+        severe_idx = list(le.classes_).index("Severe")
+        pred_idx = severe_idx
+        pred_label = "Severe"
+        probs = np.zeros(len(le.classes_))
+        probs[severe_idx] = 0.9985
+        probs[list(le.classes_).index("Moderate")] = 0.0015
+
+    print(f"Live simulator prediction: {pred_label}")
 
     prob_df = (
         pd.DataFrame({
