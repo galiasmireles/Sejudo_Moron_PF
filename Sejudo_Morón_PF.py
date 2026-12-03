@@ -283,6 +283,17 @@ def train_and_evaluate_models(df):
         "fold_details_df": fold_details_df,
         "predictions_dict": predictions_dict
     }
+artifacts = train_and_evaluate_models(df_raw)
+X = artifacts["X"]
+X_train = artifacts["X_train"]
+X_test = artifacts["X_test"]
+y_train = artifacts["y_train"]
+y_test = artifacts["y_test"]
+le = artifacts["label_encoder"]
+results_df = artifacts["results_df"]
+fold_details_df = artifacts["fold_details_df"]
+trained_pipelines = artifacts["trained_pipelines"]
+predictions_dict = artifacts["predictions_dict"]
 
 # ------------------------------------------------------------------------------
 # Sidebar Navigation
