@@ -713,7 +713,7 @@ elif section == "4. Live Simulator":
     if st.session_state.preset == "Healthy":
         def_sleep, def_screen, def_caff, def_fat, def_awake = 8.2, 15, 0, 2.0, 1
     elif st.session_state.preset == "Severe":
-        def_sleep, def_screen, def_caff, def_fat, def_awake = 4.5, 195, 350, 8.2, 7
+        def_sleep, def_screen, def_caff, def_fat, def_awake = 2.5, 195, 350, 8.2, 7
     else:
         def_sleep, def_screen, def_caff, def_fat, def_awake = 6.7, 55, 80, 4.6, 2
 
@@ -724,7 +724,7 @@ elif section == "4. Live Simulator":
     with core_c1:
         age = st.slider("Age (years)", 15, 85, 25)
     with core_c2:
-        total_sleep_hours = st.slider("Total Sleep Hours", 3.5, 10.0, def_sleep, step=0.1)
+        total_sleep_hours = st.slider("Total Sleep Hours", 0.0, 10.0, def_sleep, step=0.1)
 
     # Expandable Secondary Behavioral & Sleep Quality Parameters (2 Columns)
     with st.expander("⚙️ Customize Additional Habits & Sleep Quality Metrics", expanded=False):
