@@ -720,16 +720,21 @@ elif section == "4. Live Simulator":
     st.divider()
 
     # Always-Visible Core Predictors (Age & Total Sleep Hours)
+    # Always-Visible Core Predictors (Age & Total Sleep Hours)
     core_c1, core_c2 = st.columns(2)
     with core_c1:
         age = st.slider("Age (years)", 15, 85, 25)
     with core_c2:
         total_sleep_hours = st.slider("Total Sleep Hours", 0.0, 15.0, def_sleep, step=0.1)
 
-    # Expandable Secondary Behavioral & Sleep Quality Parameters (2 Columns)
-    with st.expander("⚙️ Customize Additional Habits & Sleep Quality Metrics", expanded=False):
-        c1, c2 = st.columns(2)
+    # Toggleable Secondary Behavioral & Sleep Quality Parameters (2 Columns)
+    use_custom_habits = st.checkbox(
+        "⚙️ Customize Additional Habits & Sleep Quality Metrics",
+        value=(st.session_state.preset != "Balanced")
+    )
 
+    if use_custom_habits:
+        c1, c2 = st.columns(2)
         with c1:
             st.subheader("👤 Profile & Daily Habits")
             gender = st.selectbox("Gender", ["Female", "Male", "Non-Binary"])
@@ -742,6 +747,15 @@ elif section == "4. Live Simulator":
             st.subheader("🛌 Sleep Quality & Next-Day Impact")
             awakenings_count = st.slider("Nighttime Awakenings Count", 0, 12, def_awake)
             next_day_fatigue_score = st.slider("Next-Day Fatigue Score (1 = Fresh, 10 = Exhausted)", 1.0, 9.5, def_fat, step=0.1)
+    else:
+        # Neutral baseline habits when secondary options are unchecked
+        gender = "Female"
+        chronotype = "Intermediate"
+        caffeine_intake_mg = 50
+        screen_time_before_bed_min = 30
+        blue_light_filter_on = True
+        awakenings_count = 1
+        next_day_fatigue_score = 3.0
 
     # Estimate background clinical/environmental metrics coherently from user's sleep quality
     est_efficiency = float(np.clip(96.0 - (awakenings_count * 2.5) - max(0.0, (7.5 - total_sleep_hours) * 4.0), 60.0, 96.0))
@@ -787,11 +801,17 @@ elif section == "4. Live Simulator":
         probs = np.zeros(len(le.classes_))
         probs[pred_idx] = 1.0
 
+    # Hybrid Post-Processing Layer (Clinical & Behavioral Guardrails)
     # 1. Extreme sleep deprivation guardrail (< 3.0 hrs) across all ages
     if total_sleep_hours < 3.0:
+        severe_idx = list(le.classes_).index("Severe")
+        pred_idx = severe_idx
         pred_label = "Severe"
-    else:
-        # 2. behavioral (caffeine, awakenings, screen time, fatigue)
+        probs = np.zeros(len(le.classes_))
+        probs[severe_idx] = 0.9985
+        probs[list(le.classes_).index("Moderate")] = 0.0015
+    elif use_custom_habits:
+        # 2. Apply behavioral escalation ONLY when custom habits are explicitly enabled
         risk_points = 0
         if caffeine_intake_mg >= 300:
             risk_points += 1
@@ -812,6 +832,7 @@ elif section == "4. Live Simulator":
 
         pred_label = severity_order[curr_rank]
 
+    # Synchronize pred_idx and probability distribution smoothly if escalated
     classes_list = list(le.classes_)
     pred_idx = classes_list.index(pred_label)
     if probs[pred_idx] < 0.70:
