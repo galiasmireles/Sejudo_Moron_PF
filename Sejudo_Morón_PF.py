@@ -692,9 +692,6 @@ elif section == "4. Live Simulator":
     if use_custom_habits:
         c1, c2 = st.columns(2)
         with c1:
-            st.subheader("👤 Profile & Daily Habits")
-            gender = st.selectbox("Gender", ["Female", "Male", "Non-Binary"])
-            chronotype = st.selectbox("Chronotype", ["Intermediate", "Night Owl", "Early Bird"])
             caffeine_intake_mg = st.slider("Daily Caffeine Intake (mg - 0 = No Coffee)", 0, 500, def_caff, step=10)
             screen_time_before_bed_min = st.slider("Screen Time Before Bed (minutes)", 0, 240, def_screen, step=5)
             blue_light_filter_on = st.selectbox("Blue Light Filter Enabled?", [True, False])
