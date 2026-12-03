@@ -451,9 +451,13 @@ elif section == "2. Exploratory Data Analysis (EDA)":
                         domain=["No Debt", "Mild", "Moderate", "Severe"],
                         range=["#fbb4b9", "#f768a1", "#c51b8a", "#7a0177"]
                     ),
-                    legend=None
+                    legend=alt.Legend(orient="top")
                 ),
-                size=alt.Size("caffeine_intake_mg:Q", title="Caffeine (mg)", legend=None),
+                size=alt.Size(
+                    "caffeine_intake_mg:Q",
+                    title="Caffeine (mg)",
+                    legend=alt.Legend(orient="top")
+                ),
                 tooltip=[
                     alt.Tooltip("sleep_debt_category:N", title="Sleep Debt Category"),
                     alt.Tooltip("screen_time_before_bed_min:Q", title="Screen Time (min)"),
@@ -461,7 +465,7 @@ elif section == "2. Exploratory Data Analysis (EDA)":
                     alt.Tooltip("caffeine_intake_mg:Q", title="Caffeine (mg)")
                 ]
             )
-            .properties(height=360)
+            .properties(height=390)
         )
         st.altair_chart(scatter_chart, width="stretch")
         st.caption(
