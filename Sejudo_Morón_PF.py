@@ -509,8 +509,8 @@ elif section == "2. Exploratory Data Analysis (EDA)":
 
     st.divider()
 
-    # Row 4: Feature Importance Analysis (Justifying Core Predictors)
-    st.subheader("6. Importance of the Features")
+    # Row 4: Full Feature Importance Analysis (All Features Ranked)
+    st.subheader("6. Importance of the Features (Full Ranking)")
     pipe_gb = trained_pipelines["Gradient Boosting"]
     ohe_names = pipe_gb.named_steps["preprocessor"].named_transformers_["cat"].get_feature_names_out(
         artifacts["categorical_cols"]
@@ -523,26 +523,32 @@ elif section == "2. Exploratory Data Analysis (EDA)":
             "Importance (%)": np.round(importances * 100, 4)
         })
         .sort_values(by="Importance (%)", ascending=False)
-        .head(3)
         .reset_index(drop=True)
     )
 
     col_fi_chart, col_fi_table = st.columns([1.4, 1])
     with col_fi_chart:
-        st.bar_chart(
-            data=feat_imp_df,
-            x="Feature",
-            y="Importance (%)",
-            color="#c51b8a",
-            horizontal=True,
-            width="stretch"
+        fi_chart = (
+            alt.Chart(feat_imp_df)
+            .mark_bar(color="#c51b8a")
+            .encode(
+                x=alt.X("Importance (%):Q", title="Importance (%)"),
+                y=alt.Y("Feature:N", sort="-x", title="Feature"),
+                tooltip=[
+                    alt.Tooltip("Feature:N", title="Feature"),
+                    alt.Tooltip("Importance (%):Q", title="Importance (%)", format=".4f")
+                ]
+            )
+            .properties(height=550)
         )
+        st.altair_chart(fi_chart, width="stretch")
+
     with col_fi_table:
-        st.dataframe(feat_imp_df, width="stretch", hide_index=True)
+        st.dataframe(feat_imp_df, height=550, width="stretch", hide_index=True)
 
     st.caption(
-        "Feature importance analysis reveals that `total_sleep_hours` (78.12%) and `age` (21.87%) account for "
-        "99.99% of the predictive power for sleep debt classification, directly guiding the streamlined design of our Live Simulator."
+        "Full feature importance ranking across all encoded variables confirms that `total_sleep_hours` (78.12%) and `age` (21.87%) "
+        "account for 99.99% of the predictive power, while all remaining variables contribute < 0.01%."
     )
 
     st.divider()
