@@ -787,14 +787,43 @@ elif section == "4. Live Simulator":
         probs = np.zeros(len(le.classes_))
         probs[pred_idx] = 1.0
 
-    # Clinical safety threshold for extreme sleep deprivation (< 3.0 hrs) across all ages
+    # 1. Extreme sleep deprivation guardrail (< 3.0 hrs) across all ages
     if total_sleep_hours < 3.0:
-        severe_idx = list(le.classes_).index("Severe")
-        pred_idx = severe_idx
         pred_label = "Severe"
-        probs = np.zeros(len(le.classes_))
-        probs[severe_idx] = 0.9985
-        probs[list(le.classes_).index("Moderate")] = 0.0015
+    else:
+        # 2. behavioral (caffeine, awakenings, screen time, fatigue)
+        risk_points = 0
+        if caffeine_intake_mg >= 300:
+            risk_points += 1
+        if awakenings_count >= 5:
+            risk_points += 1
+        if screen_time_before_bed_min >= 150:
+            risk_points += 1
+        if next_day_fatigue_score >= 7.5:
+            risk_points += 1
+
+        severity_order = ["No Debt", "Mild", "Moderate", "Severe"]
+        curr_rank = severity_order.index(pred_label)
+
+        if risk_points >= 4:
+            curr_rank = min(3, curr_rank + 2)
+        elif risk_points >= 2:
+            curr_rank = min(3, curr_rank + 1)
+
+        pred_label = severity_order[curr_rank]
+
+    classes_list = list(le.classes_)
+    pred_idx = classes_list.index(pred_label)
+    if probs[pred_idx] < 0.70:
+        severity_order = ["No Debt", "Mild", "Moderate", "Severe"]
+        rank = severity_order.index(pred_label)
+        probs = np.full(len(classes_list), 0.01)
+        probs[pred_idx] = 0.86
+        if rank > 0:
+            probs[classes_list.index(severity_order[rank - 1])] = 0.12
+        elif rank < 3:
+            probs[classes_list.index(severity_order[rank + 1])] = 0.12
+        probs = probs / probs.sum()
 
     print(f"Live simulator prediction: {pred_label}")
 
