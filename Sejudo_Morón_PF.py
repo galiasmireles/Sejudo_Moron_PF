@@ -702,8 +702,6 @@ elif section == "4. Live Simulator":
             next_day_fatigue_score = st.slider("Next-Day Fatigue Score (1 = Fresh, 10 = Exhausted)", 1.0, 9.5, def_fat, step=0.1)
     else:
         # Neutral baseline habits when secondary options are unchecked
-        gender = "Female"
-        chronotype = "Intermediate"
         caffeine_intake_mg = 50
         screen_time_before_bed_min = 30
         blue_light_filter_on = True
@@ -764,7 +762,6 @@ elif section == "4. Live Simulator":
         probs[severe_idx] = 0.9985
         probs[list(le.classes_).index("Moderate")] = 0.0015
     elif use_custom_habits:
-        # 2. Apply behavioral escalation ONLY when custom habits are explicitly enabled
         risk_points = 0
         if caffeine_intake_mg >= 300:
             risk_points += 1
