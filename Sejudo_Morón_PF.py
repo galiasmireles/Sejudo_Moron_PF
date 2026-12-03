@@ -714,8 +714,11 @@ elif section == "4. Live Simulator":
     est_caffeine_hour = 16.0 if caffeine_intake_mg > 0 else 8.0
 
     # Assemble single-row DataFrame matching all 21 training columns
+    # Assemble single-row DataFrame matching all 21 training columns
     input_data = pd.DataFrame([{
         "age": age,
+        "gender": "Female",
+        "chronotype": "Intermediate",
         "occupation": "Student",
         "bedtime_hour": 23.0,
         "screen_time_before_bed_min": screen_time_before_bed_min,
