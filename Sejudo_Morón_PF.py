@@ -676,7 +676,6 @@ elif section == "4. Live Simulator":
     st.divider()
 
     # Always-Visible Core Predictors (Age & Total Sleep Hours)
-    # Always-Visible Core Predictors (Age & Total Sleep Hours)
     core_c1, core_c2 = st.columns(2)
     with core_c1:
         age = st.slider("Age (years)", 15, 85, 25)
@@ -697,7 +696,6 @@ elif section == "4. Live Simulator":
             blue_light_filter_on = st.selectbox("Blue Light Filter Enabled?", [True, False])
 
         with c2:
-            st.subheader("🛌 Sleep Quality & Next-Day Impact")
             awakenings_count = st.slider("Nighttime Awakenings Count", 0, 12, def_awake)
             next_day_fatigue_score = st.slider("Next-Day Fatigue Score (1 = Fresh, 10 = Exhausted)", 1.0, 9.5, def_fat, step=0.1)
     else:
