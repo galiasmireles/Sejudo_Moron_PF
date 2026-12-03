@@ -524,10 +524,13 @@ elif section == "2. Exploratory Data Analysis (EDA)":
 
     st.divider()
     st.markdown("""
-    ### References (Streamlit Documentation)
-    - Snowflake Inc. (2026). *st.bar_chart - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.bar_chart
-    - Snowflake Inc. (2026). *st.scatter_chart - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.scatter_chart
-    - Snowflake Inc. (2026). *st.pyplot - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.pyplot
+    ### References (Data Visualization & Streamlit Documentation)
+- Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, 9(3), 90–95. https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html
+- Snowflake Inc. (2026). *st.altair_chart - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.altair_chart
+- Snowflake Inc. (2026). *st.bar_chart - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.bar_chart
+- Snowflake Inc. (2026). *st.pyplot - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/charts/st.pyplot
+- VanderPlas, J., Granger, B., Heer, J., Moritz, D., Wongsuphasawat, K., Satyanarayan, A., Lees, E., Timofeev, I., Welsh, B., & Sievert, S. (2018). Altair: Interactive statistical visualizations for Python. *Journal of Open Source Software*, 3(32), 1057. https://altair-viz.github.io/
+- Waskom, M. L. (2021). seaborn: Statistical data visualization. *Journal of Open Source Software*, 6(60), 3021. https://seaborn.pydata.org/generated/seaborn.heatmap.html
     """)
 
 
