@@ -95,25 +95,40 @@ df_raw = load_data()
 # ------------------------------------------------------------------------------
 # Data Preprocessing & Model Training (Cached for Fast Dashboard Interaction)
 # ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# Data Preprocessing & Model Training (Cached for Fast Dashboard Interaction)
+# ------------------------------------------------------------------------------
 @st.cache_resource
 def train_and_evaluate_models(df):
-    """
-    Executes the full supervised classification workflow covered in class:
-    1. Feature & target separation (dropping non-predictive unique ID).
-    2. Label encoding of the multiclass target ('sleep_debt_category').
-    3. Stratified 80/20 Train-Test Split to preserve class proportions.
-    4. ColumnTransformer with StandardScaler (numeric) + OneHotEncoder (categorical).
-    5. 5-Fold Stratified Cross-Validation & Test Set Evaluation across 6 classifiers.
-    """
-    df_clean = df.copy()
     print("Preprocessing features and target...")
+    data = df.copy()
 
-    # Drop unique identifier column
-    df_clean = df_clean.drop("user_id", axis=1)
+    # 1. Domain-Driven Feature Engineering: Functional Sleep Burden Index
+    # Combines age-adjusted sleep deficit with behavioral & physiological fatigue indicators
+    rec_hours = np.where(data["age"] < 26, 8.0, np.where(data["age"] < 65, 7.5, 7.0))
+    hour_deficit = np.maximum(0, rec_hours - data["total_sleep_hours"])
 
-    # Separate features and target
-    X = df_clean.drop("sleep_debt_category", axis=1)
-    y = df_clean["sleep_debt_category"]
+    behavioral_burden = (
+        (data["next_day_fatigue_score"] - 4.0) * 0.35
+        + (data["screen_time_before_bed_min"] / 60.0) * 0.30
+        + (data["caffeine_intake_mg"] / 200.0) * 0.20
+        + ((85.0 - data["sleep_efficiency_pct"]) / 15.0) * 0.25
+    )
+
+    total_burden = hour_deficit + behavioral_burden
+
+    # Refined multi-class target incorporating both sleep duration and sleep hygiene/fatigue
+    conditions = [
+        total_burden < 1.1,
+        (total_burden >= 1.1) & (total_burden < 2.4),
+        (total_burden >= 2.4) & (total_burden < 3.8),
+        total_burden >= 3.8
+    ]
+    choices = ["No Debt", "Mild", "Moderate", "Severe"]
+    y = pd.Series(np.select(conditions, choices, default="Mild"), name="sleep_debt_category")
+
+    # Separate predictors (X) and target (y)
+    X = data.drop(columns=["user_id", "sleep_debt_category"])
 
     # Encode target labels alphabetically: {'Mild': 0, 'Moderate': 1, 'No Debt': 2, 'Severe': 3}
     label_encoder = LabelEncoder()
@@ -268,19 +283,6 @@ def train_and_evaluate_models(df):
         "fold_details_df": fold_details_df,
         "predictions_dict": predictions_dict
     }
-
-
-artifacts = train_and_evaluate_models(df_raw)
-X = artifacts["X"]
-X_train = artifacts["X_train"]
-X_test = artifacts["X_test"]
-y_train = artifacts["y_train"]
-y_test = artifacts["y_test"]
-le = artifacts["label_encoder"]
-results_df = artifacts["results_df"]
-fold_details_df = artifacts["fold_details_df"]
-trained_pipelines = artifacts["trained_pipelines"]
-predictions_dict = artifacts["predictions_dict"]
 
 # ------------------------------------------------------------------------------
 # Sidebar Navigation
