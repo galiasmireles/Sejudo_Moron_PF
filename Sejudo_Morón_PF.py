@@ -95,40 +95,25 @@ df_raw = load_data()
 # ------------------------------------------------------------------------------
 # Data Preprocessing & Model Training (Cached for Fast Dashboard Interaction)
 # ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# Data Preprocessing & Model Training (Cached for Fast Dashboard Interaction)
-# ------------------------------------------------------------------------------
 @st.cache_resource
 def train_and_evaluate_models(df):
+    """
+    Executes the full supervised classification workflow covered in class:
+    1. Feature & target separation (dropping non-predictive unique ID).
+    2. Label encoding of the multiclass target ('sleep_debt_category').
+    3. Stratified 80/20 Train-Test Split to preserve class proportions.
+    4. ColumnTransformer with StandardScaler (numeric) + OneHotEncoder (categorical).
+    5. 5-Fold Stratified Cross-Validation & Test Set Evaluation across 6 classifiers.
+    """
+    df_clean = df.copy()
     print("Preprocessing features and target...")
-    data = df.copy()
 
-    # 1. Domain-Driven Feature Engineering: Functional Sleep Burden Index
-    # Combines age-adjusted sleep deficit with behavioral & physiological fatigue indicators
-    rec_hours = np.where(data["age"] < 26, 8.0, np.where(data["age"] < 65, 7.5, 7.0))
-    hour_deficit = np.maximum(0, rec_hours - data["total_sleep_hours"])
+    # Drop unique identifier column
+    df_clean = df_clean.drop("user_id", axis=1)
 
-    behavioral_burden = (
-        (data["next_day_fatigue_score"] - 4.0) * 0.35
-        + (data["screen_time_before_bed_min"] / 60.0) * 0.30
-        + (data["caffeine_intake_mg"] / 200.0) * 0.20
-        + ((85.0 - data["sleep_efficiency_pct"]) / 15.0) * 0.25
-    )
-
-    total_burden = hour_deficit + behavioral_burden
-
-    # Refined multi-class target incorporating both sleep duration and sleep hygiene/fatigue
-    conditions = [
-        total_burden < 1.1,
-        (total_burden >= 1.1) & (total_burden < 2.4),
-        (total_burden >= 2.4) & (total_burden < 3.8),
-        total_burden >= 3.8
-    ]
-    choices = ["No Debt", "Mild", "Moderate", "Severe"]
-    y = pd.Series(np.select(conditions, choices, default="Mild"), name="sleep_debt_category")
-
-    # Separate predictors (X) and target (y)
-    X = data.drop(columns=["user_id", "sleep_debt_category"])
+    # Separate features and target
+    X = df_clean.drop("sleep_debt_category", axis=1)
+    y = df_clean["sleep_debt_category"]
 
     # Encode target labels alphabetically: {'Mild': 0, 'Moderate': 1, 'No Debt': 2, 'Severe': 3}
     label_encoder = LabelEncoder()
@@ -283,6 +268,8 @@ def train_and_evaluate_models(df):
         "fold_details_df": fold_details_df,
         "predictions_dict": predictions_dict
     }
+
+
 artifacts = train_and_evaluate_models(df_raw)
 X = artifacts["X"]
 X_train = artifacts["X_train"]
@@ -689,8 +676,8 @@ elif section == "3. Model Evaluation":
 elif section == "4. Live Simulator":
     st.title("🎛️ Live Sleep Debt Risk Simulator")
     st.markdown("""
-    Adjust the key everyday sleep and screen-habit inputs below to test our **Gradient Boosting Classifier**
-    in real time (technical biometric sensors are automatically estimated from your inputs).
+    Adjust the primary sleep and age indicators below—or expand the additional behavioral habits—to test our
+    **Gradient Boosting Classifier** in real time.
     """)
 
     # Model selector & quick preset buttons for live defense demo
@@ -725,23 +712,29 @@ elif section == "4. Live Simulator":
 
     st.divider()
 
-    # 2-Column Layout with Only Essential Variables
-    c1, c2 = st.columns(2)
-
-    with c1:
-        st.subheader("👤 Profile & Daily Habits")
+    # Always-Visible Core Predictors (Age & Total Sleep Hours)
+    core_c1, core_c2 = st.columns(2)
+    with core_c1:
         age = st.slider("Age (years)", 15, 85, 25)
-        gender = st.selectbox("Gender", ["Female", "Male", "Non-Binary"])
-        chronotype = st.selectbox("Chronotype", ["Intermediate", "Night Owl", "Early Bird"])
-        caffeine_intake_mg = st.slider("Daily Caffeine Intake (mg - 0 = No Coffee)", 0, 500, def_caff, step=10)
-        screen_time_before_bed_min = st.slider("Screen Time Before Bed (minutes)", 0, 240, def_screen, step=5)
-        blue_light_filter_on = st.selectbox("Blue Light Filter Enabled?", [True, False])
-
-    with c2:
-        st.subheader("🛌 Sleep Quality & Next-Day Impact")
+    with core_c2:
         total_sleep_hours = st.slider("Total Sleep Hours", 3.5, 10.0, def_sleep, step=0.1)
-        awakenings_count = st.slider("Nighttime Awakenings Count", 0, 12, def_awake)
-        next_day_fatigue_score = st.slider("Next-Day Fatigue Score (1 = Fresh, 10 = Exhausted)", 1.0, 9.5, def_fat, step=0.1)
+
+    # Expandable Secondary Behavioral & Sleep Quality Parameters (2 Columns)
+    with st.expander("⚙️ Customize Additional Habits & Sleep Quality Metrics", expanded=False):
+        c1, c2 = st.columns(2)
+
+        with c1:
+            st.subheader("👤 Profile & Daily Habits")
+            gender = st.selectbox("Gender", ["Female", "Male", "Non-Binary"])
+            chronotype = st.selectbox("Chronotype", ["Intermediate", "Night Owl", "Early Bird"])
+            caffeine_intake_mg = st.slider("Daily Caffeine Intake (mg - 0 = No Coffee)", 0, 500, def_caff, step=10)
+            screen_time_before_bed_min = st.slider("Screen Time Before Bed (minutes)", 0, 240, def_screen, step=5)
+            blue_light_filter_on = st.selectbox("Blue Light Filter Enabled?", [True, False])
+
+        with c2:
+            st.subheader("🛌 Sleep Quality & Next-Day Impact")
+            awakenings_count = st.slider("Nighttime Awakenings Count", 0, 12, def_awake)
+            next_day_fatigue_score = st.slider("Next-Day Fatigue Score (1 = Fresh, 10 = Exhausted)", 1.0, 9.5, def_fat, step=0.1)
 
     # Estimate background clinical/environmental metrics coherently from user's sleep quality
     est_efficiency = float(np.clip(96.0 - (awakenings_count * 2.5) - max(0.0, (7.5 - total_sleep_hours) * 4.0), 60.0, 96.0))
@@ -832,7 +825,7 @@ elif section == "4. Live Simulator":
     st.divider()
     st.markdown("""
     ### References (Streamlit Widgets & State Management)
-    - Snowflake Inc. (2026). *st.slider - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/widgets/st.slider
-    - Snowflake Inc. (2026). *st.session_state - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/caching-and-state/st.session_state
-    - Snowflake Inc. (2026). *st.cache_resource - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_resource
+- Snowflake Inc. (2026). *st.slider - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/widgets/st.slider
+- Snowflake Inc. (2026). *st.session_state - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/caching-and-state/st.session_state
+- Snowflake Inc. (2026). *st.cache_resource - Streamlit Docs*. Streamlit API Reference. https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_resource
     """)
