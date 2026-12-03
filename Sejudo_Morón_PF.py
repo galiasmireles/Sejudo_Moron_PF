@@ -17,6 +17,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
+import altair as alt
 
 # Preprocessing & Model Selection
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
