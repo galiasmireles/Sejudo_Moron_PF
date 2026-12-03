@@ -716,8 +716,6 @@ elif section == "4. Live Simulator":
     # Assemble single-row DataFrame matching all 21 training columns
     input_data = pd.DataFrame([{
         "age": age,
-        "gender": gender,
-        "chronotype": chronotype,
         "occupation": "Student",
         "bedtime_hour": 23.0,
         "screen_time_before_bed_min": screen_time_before_bed_min,
