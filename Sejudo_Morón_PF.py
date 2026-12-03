@@ -480,24 +480,29 @@ elif section == "2. Exploratory Data Analysis (EDA)":
 
     st.divider()
 
-    # Row 3: Correlation Heatmap
+    # Row 3: Correlation Heatmap (Full Matrix with Symmetric Diverging Palette)
     st.subheader("5. Correlation Matrix of Numerical Features")
     num_df = df_raw.drop(columns=["user_id"]).select_dtypes(include=[np.number])
-    fig5, ax5 = plt.subplots(figsize=(12, 6))
+    fig5, ax5 = plt.subplots(figsize=(13, 8))
     corr_matrix = num_df.corr()
-    mask = np.triu(np.ones_like(corr_matrix, dtype=bool))
+
+    # Both -1 and +1 are dark/intense and 0 is light
+    rdpu_diverging = sns.diverging_palette(340, 280, s=95, l=35, center="light", as_cmap=True)
+
     sns.heatmap(
         corr_matrix,
-        mask=mask,
         annot=True,
         fmt=".2f",
-        cmap="RdPu",
+        cmap=rdpu_diverging,
+        vmin=-1,
+        vmax=1,
         center=0,
         linewidths=0.5,
-        annot_kws={"size": 8},
+        linecolor="#222222",
+        annot_kws={"size": 8, "weight": "bold"},
         ax=ax5
     )
-    ax5.set_title("Pearson Correlation Heatmap (Numerical Biometric & Behavioral Features)", fontsize=13, fontweight="bold")
+    ax5.set_title("Pearson Correlation Heatmap (Full Matrix: -1 to +1)", fontsize=13, fontweight="bold")
     st.pyplot(fig5)
     plt.close(fig5)
 
